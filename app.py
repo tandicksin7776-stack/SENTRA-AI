@@ -133,7 +133,6 @@ with st.sidebar:
             "us.anthropic.claude-3-5-sonnet-20241022-v2:0"
         ]
     )
-    st.success("🔒 Anti-Hallucination Locked: Temperature = 0.0 | Strict Grounding Active")
     if has_backend_keys:
         st.info("🔐 AWS Credentials: Loaded securely from backend")
     else:
