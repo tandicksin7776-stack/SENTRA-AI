@@ -225,7 +225,7 @@ if st.button("🚀 Run Security Intelligence Analysis", type="primary"):
                 )
             patterns = invoke_bedrock(p_pattern, model_id, aws_region)
 
-            # Step 3: Incident Correlation (NEW)
+            # Step 3: Incident Correlation
             st.write("3️⃣ Correlating related incidents across mall zones & timelines...")
             p_correlation = (
                 "Analyze the structured incidents and context below to identify which mall incidents may be related "
@@ -299,4 +299,88 @@ if st.button("🚀 Run Security Intelligence Analysis", type="primary"):
 
     except Exception as e:
         st.error(f"Bedrock Error: {e}")
-        st.info("Tip: Verify
+        st.info(
+            "Tip: Verify that backend AWS credentials in Streamlit Secrets "
+            "are valid and active, or switch the Bedrock Model ID."
+        )
+
+# 3. Results Display (Rendered outside button block so To-Do checkboxes persist)
+if st.session_state.results:
+    res = st.session_state.results
+
+    st.subheader("📊 Executive Management Intelligence")
+    st.info(res["mgmt_summary"])
+
+    tab_todo, tab_corr, tab_act, tab_risk, tab_pat, tab_ext = st.tabs([
+        "✅ Security To-Do List",
+        "🔗 Incident Correlation",
+        "🚨 Immediate & Preventive",
+        "⚠️ Operational Risk",
+        "🔁 Patterns & Anomalies",
+        "📋 Extracted Data"
+    ])
+
+    with tab_todo:
+        st.markdown("### ✅ Security Team Action Checklist")
+        todos = st.session_state.todo_items
+        total = len(todos)
+        completed = sum(1 for t in todos if t["done"])
+
+        if total > 0:
+            st.progress(completed / total, text=f"Progress: {completed} / {total} tasks completed")
+            for idx, item in enumerate(todos):
+                w_key = f"todo_{st.session_state.run_id}_{idx}"
+                label = (
+                    f"**[{item['category']}]** ~~{item['task']}~~"
+                    if item["done"]
+                    else f"**[{item['category']}]** {item['task']}"
+                )
+                st.checkbox(
+                    label,
+                    value=item["done"],
+                    key=w_key,
+                    on_change=toggle_task,
+                    args=(idx, w_key)
+                )
+        else:
+            st.info("No action items extracted. Add custom tasks below.")
+
+        st.divider()
+        with st.form("add_custom_task", clear_on_submit=True):
+            c_in, c_cat, c_btn = st.columns([5, 2, 1])
+            new_task = c_in.text_input(
+                "Add custom security task",
+                placeholder="e.g., Verify CCTV recording at East Wing Gate B"
+            )
+            new_cat = c_cat.selectbox("Priority", ["🚨 Immediate", "🛡️ Preventive", "📝 Follow-up"])
+            submitted = c_btn.form_submit_button("Add")
+            if submitted and new_task.strip():
+                st.session_state.todo_items.append({
+                    "task": new_task.strip(),
+                    "category": new_cat,
+                    "done": False
+                })
+                st.rerun()
+
+    with tab_corr:
+        st.markdown("### 🔗 Cross-Incident Correlation Analysis")
+        st.caption("Identifies evidence-backed links across mall zones, timelines, and recurring activity.")
+        st.markdown(res["correlations"])
+
+    with tab_act:
+        c1, c2 = st.columns(2)
+        c1.markdown("### Current Incident Response")
+        c1.markdown(res["current_action"])
+        c2.markdown("### Preventive Actions")
+        c2.markdown(res["preventive"])
+
+    with tab_risk:
+        st.markdown(res["op_risk"])
+
+    with tab_pat:
+        if not res["has_history"]:
+            st.caption("Note: Analyzed using current logs only (no historical logs provided).")
+        st.markdown(res["patterns"])
+
+    with tab_ext:
+        st.markdown(res["extraction"])
