@@ -6,7 +6,7 @@ import streamlit as st
 # Page configuration
 st.set_page_config(page_title="SENTRA AI", page_icon="🛡️", layout="wide")
 st.title("🛡️ SENTRA AI: Proactive Security Intelligence")
-st.caption("Powered by Amazon Bedrock (Text + PDF + Image Multimodal)")
+st.caption("Powered by Amazon Bedrock")
 
 # Strict Anti-Hallucination System Prompt
 SYSTEM_GUARDRAILS = """You are SENTRA AI, a strict, fact-grounded mall security intelligence engine.
